@@ -6,6 +6,7 @@
 - Updated minimal dependencies
   - `aiofiles` to `25.1`
   - `argon2-cffi` to `25.1`
+  - `ujson` to `6.1`
   - `pydantic` to `1.10.25`, the first `1.x` version that works with Python 3.14
 - Replaced the deprecated `datetime.utcnow` during access token creation
 
