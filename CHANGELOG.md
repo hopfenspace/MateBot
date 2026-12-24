@@ -7,7 +7,7 @@
   - `aiofiles` to `25.1`
   - `alembic` to `1.20`
   - `argon2-cffi` to `25.1`
-  - `fastapi` to `0.118`, which uses OpenAPI 3.1 for the `openapi.json` files;
+  - `fastapi` to `0.168`, which uses OpenAPI 3.1 for the `openapi.json` files;
     the static files for Swagger UI and ReDoc have been updated accordingly
   - `Sphinx` to `9.2` (only for the documentation)
   - `SQLAlchemy` to `2.1`, which uses `psycopg` instead of `psycopg2` for
