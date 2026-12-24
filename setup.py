@@ -35,6 +35,7 @@ setuptools.setup(
     install_requires=[
         "aiohttp>=3.8,<4.0",
         "alembic>=1.7.6,<2.0",
+        "argon2-cffi>=25.1.0,<26.0",
         "fastapi==0.88.0",
         "pydantic>=1.10.25,<2.0",
         "python-jose>=3.3.0,<4.0",
