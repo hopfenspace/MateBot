@@ -45,7 +45,7 @@ setuptools.setup(
     ],
     extra_requires={
         "full": [
-            "aiofiles>=0.8.0,<1.0",
+            "aiofiles>=25.1.0,<26.0",
             "ujson>=5.2,<6.0"
         ]
     },
