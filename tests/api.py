@@ -1138,7 +1138,7 @@ class APITests(utils.BaseAPITests):
         time.sleep(0.1)
         with self.get_db_session() as session:
             self.assertEqual(1, len(session.query(models.MultiTransaction).all()))
-            self.assertEqual(56, session.query(models.MultiTransaction).get(1).base_amount)
+            self.assertEqual(56, session.get(models.MultiTransaction, 1).base_amount)
 
     def test_communism_schema_checks(self):
         self.login()

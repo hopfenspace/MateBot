@@ -538,7 +538,7 @@ def del_app(args: argparse.Namespace) -> int:
 
     try:
         app = int(app)
-        application = session.query(models.Application).get(app)
+        application = session.get(models.Application, app)
         if application is None:
             print(f"There's no application with the ID {app} in the database!", file=sys.stderr)
             return 1
@@ -596,7 +596,7 @@ def update_user(args: argparse.Namespace) -> int:
     config = _settings.Settings()
     database.init(config.database.connection, config.database.debug_sql)
     with database.get_new_session() as session:
-        user: Optional[models.User] = session.query(models.User).get(args.identifier)
+        user: Optional[models.User] = session.get(models.User, args.identifier)
         if user is None:
             print(f"No user with identifier {args.identifier} has been found!")
             return 1

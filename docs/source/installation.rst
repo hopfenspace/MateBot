@@ -104,7 +104,7 @@ it with ``su - matebot_core`` or ``sudo -su matebot_user``.
         We don't enforce any database drivers as dependencies in the
         ``requirements.txt`` file. The database driver must be installed extra.
         We "officially" support SQLite and MySQL / MariaDB, but everything
-        supported by `SQLAlchemy <https://docs.sqlalchemy.org/en/14/dialects>`_
+        supported by `SQLAlchemy <https://docs.sqlalchemy.org/en/21/dialects>`_
         may work. See :ref:`configuration` for more information.
 
 4.  Initialize the MateBot core data once using ``init``. You will be asked

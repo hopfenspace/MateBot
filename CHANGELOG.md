@@ -7,6 +7,8 @@
   - `aiofiles` to `25.1`
   - `argon2-cffi` to `25.1`
   - `Sphinx` to `9.2` (only for the documentation)
+  - `SQLAlchemy` to `2.1`, which uses `psycopg` instead of `psycopg2` for
+    `postgresql://` URLs by default
   - `ujson` to `6.1`
   - `pydantic` to `1.10.25`, the first `1.x` version that works with Python 3.14
 - Replaced the deprecated `datetime.utcnow` during access token creation

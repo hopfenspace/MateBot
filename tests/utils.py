@@ -548,7 +548,7 @@ class BaseAPITests(BaseTest):
 
     def _edit_user(self, user_id: int, **kwargs):
         session = self.get_db_session()
-        user_model = session.query(models.User).get(user_id)
+        user_model = session.get(models.User, user_id)
         for k, v in kwargs.items():
             setattr(user_model, k, v)
         session.add(user_model)
