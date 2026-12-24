@@ -6,36 +6,35 @@ This module contains the special schemas for updates and the status.
 
 import time
 import datetime
-from typing import List, Optional
+from typing import Annotated, List, Optional
 
 import pydantic
 
-
-_URL_SCHEMES = {"http", "https"}
+from . import types
 
 
 class Versions(pydantic.BaseModel):
     class Version(pydantic.BaseModel):
-        version: pydantic.PositiveInt
-        prefix: pydantic.constr(min_length=2)
+        version: types.PositiveInt
+        prefix: Annotated[types.String, pydantic.Field(min_length=2)]
 
-    latest: pydantic.PositiveInt
+    latest: types.PositiveInt
     versions: List[Version]
 
 
 class VersionInfo(pydantic.BaseModel):
-    major: pydantic.NonNegativeInt
-    minor: pydantic.NonNegativeInt
-    micro: pydantic.NonNegativeInt
+    major: types.NonNegativeInt
+    minor: types.NonNegativeInt
+    micro: types.NonNegativeInt
 
 
 class Callback(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    url: pydantic.stricturl(max_length=255, tld_required=False, allowed_schemes=_URL_SCHEMES)
-    application_id: Optional[pydantic.NonNegativeInt]
+    id: types.NonNegativeInt
+    url: Annotated[types.HttpUrl, pydantic.Field(max_length=255)]
+    application_id: Optional[types.NonNegativeInt] = None
 
 
 class CallbackCreation(pydantic.BaseModel):
-    url: pydantic.stricturl(max_length=255, tld_required=False, allowed_schemes=_URL_SCHEMES)
-    application_id: Optional[pydantic.NonNegativeInt]
-    shared_secret: Optional[pydantic.constr(max_length=255)]
+    url: Annotated[types.HttpUrl, pydantic.Field(max_length=255)]
+    application_id: Optional[types.NonNegativeInt] = None
+    shared_secret: Optional[types.ShortString] = None

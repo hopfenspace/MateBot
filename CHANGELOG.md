@@ -13,7 +13,8 @@
   - `SQLAlchemy` to `2.1`, which uses `psycopg` instead of `psycopg2` for
     `postgresql://` URLs by default
   - `ujson` to `6.1`
-  - `pydantic` to `1.10.25`, the first `1.x` version that works with Python 3.14
+  - `pydantic` to `2.14`, adding the new dependency `pydantic-settings` for the configuration;
+    this changes the texts of the messages and details for invalid requests, but not their structure
 - Replaced the deprecated `datetime.utcnow` during access token creation
 
 # MateBot core v0.6.1 (2022-01-21)

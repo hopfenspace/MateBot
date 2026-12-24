@@ -4,6 +4,8 @@ MateBot error schemas
 
 import pydantic
 
+from . import types
+
 
 class APIError(pydantic.BaseModel):
     """
@@ -28,9 +30,9 @@ class APIError(pydantic.BaseModel):
     """
 
     error: bool
-    status: pydantic.NonNegativeInt
-    method: pydantic.constr(max_length=255)
-    request: str
+    status: types.NonNegativeInt
+    method: types.ShortString
+    request: types.String
     repeat: bool
-    message: str
-    details: str
+    message: types.String
+    details: types.String

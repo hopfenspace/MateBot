@@ -16,7 +16,7 @@ amount of consumables and vouch for other users in case of high debts.
 Most important libraries used in this project:
 
   * `FastAPI <https://fastapi.tiangolo.com>`_ as the web framework at the heart
-  * `Pydantic <https://pydantic-docs.helpmanual.io>`_ for easy
+  * `Pydantic <https://docs.pydantic.dev>`_ for easy
     schema creation and validation with OpenAPI support
   * `SQLAlchemy <https://sqlalchemy.org>`_
     with `Alembic <https://alembic.sqlalchemy.org>`_

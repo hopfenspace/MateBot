@@ -6,28 +6,29 @@ from typing import Dict, List, Optional, Union
 
 import pydantic
 
+from . import types
 from .bases import Consumable
 
 
 class GeneralConfig(pydantic.BaseModel):
-    min_refund_approves: pydantic.PositiveInt = 2
-    min_refund_disapproves: pydantic.PositiveInt = 2
-    min_membership_approves: pydantic.PositiveInt = 2
-    min_membership_disapproves: pydantic.PositiveInt = 2
-    max_parallel_debtors: pydantic.PositiveInt = 10
+    min_refund_approves: types.PositiveInt = 2
+    min_refund_disapproves: types.PositiveInt = 2
+    min_membership_approves: types.PositiveInt = 2
+    min_membership_disapproves: types.PositiveInt = 2
+    max_parallel_debtors: types.PositiveInt = 10
     max_simultaneous_consumption: pydantic.conint(gt=2) = 100
     max_transaction_amount: pydantic.conint(gt=100) = 50000
 
 
 class ServerConfig(pydantic.BaseModel):
     allow_weak_insecure_password_hashes: bool = False
-    host: str = "127.0.0.1"
+    host: types.String = "127.0.0.1"
     port: pydantic.conint(gt=0, lt=65536) = 8000
-    public_base_url: Optional[pydantic.AnyHttpUrl] = None
+    public_base_url: Optional[types.HttpUrl] = None
 
 
 class DatabaseConfig(pydantic.BaseModel):
-    connection: str = "sqlite://"
+    connection: types.String = "sqlite://"
     debug_sql: bool = False
 
 
@@ -35,13 +36,13 @@ class LoggingConfig(pydantic.BaseModel):
     version: pydantic.conint(ge=1, le=1) = 1
     disable_existing_loggers: bool = False
     incremental: bool = False
-    filters: Dict[str, Dict[str, Union[str, list]]] = {
+    filters: Dict[str, Dict[str, Union[types.String, list]]] = {
         "multipart_no_debug": {
             "()": "matebot_core.misc.logger.NoDebugFilter",
             "name": "multipart.multipart"
         }
     }
-    formatters: Dict[str, Dict[str, str]] = {
+    formatters: Dict[str, Dict[str, types.String]] = {
         "default": {
             "style": "{",
             "format": "{asctime}: MateBot {process}: [{levelname}] {name}: {message}",
@@ -58,7 +59,7 @@ class LoggingConfig(pydantic.BaseModel):
         }
     }
     loggers: Dict[str, dict] = {}
-    handlers: Dict[str, Dict[str, Union[str, list]]] = {
+    handlers: Dict[str, Dict[str, Union[types.String, list]]] = {
         "default": {
             "level": "INFO",
             "class": "logging.StreamHandler",
@@ -91,10 +92,9 @@ class CoreConfig(pydantic.BaseModel):
     database: DatabaseConfig
     logging: LoggingConfig
 
-    @pydantic.validator("consumables")
-    def enforce_consumable_constraints(
-            value: List[Consumable]  # noqa
-    ):
+    @pydantic.field_validator("consumables")
+    @classmethod
+    def enforce_consumable_constraints(cls, value: List[Consumable]) -> List[Consumable]:
         if len({v.name.lower() for v in value}) != len(value):
             raise ValueError("Field 'name' must be unique")
         return value

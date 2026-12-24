@@ -358,7 +358,7 @@ def run_server(args: argparse.Namespace):
         reload=args.reload,
         workers=args.workers,
         log_level="debug" if args.debug else "info",
-        log_config=settings.logging.dict(),
+        log_config=settings.logging.model_dump(),
         access_log=not args.no_access_log,
         use_colors=args.use_colors,
         proxy_headers=True,
@@ -425,7 +425,7 @@ def init_project(args: argparse.Namespace, no_db_mod_init: bool = False) -> int:
 
     # Perform database migrations
     if not args.no_migrations:
-        logging.config.dictConfig(settings.logging.dict())
+        logging.config.dictConfig(settings.logging.model_dump())
         alembic.config.main(argv=["upgrade", "head"])
     if not no_db_mod_init:
         database.init(settings.database.connection, settings.database.debug_sql, create_all=False)
@@ -495,9 +495,9 @@ def show_apps(args: argparse.Namespace) -> int:
         applications = session.query(models.Application).all()
 
         if args.json:
-            print(json.dumps([app.schema.dict() for app in applications], indent=args.indent))
+            print(json.dumps([app.schema.model_dump() for app in applications], indent=args.indent))
             return 0
-        print_table([app.schema.dict() for app in applications], ["id", "name", "created"])
+        print_table([app.schema.model_dump() for app in applications], ["id", "name", "created"])
     return 0
 
 
@@ -583,10 +583,10 @@ def show_users(args: argparse.Namespace) -> int:
         users = session.query(models.User).all()
 
         if args.json:
-            print(json.dumps([user.schema.dict() for user in users], indent=args.indent))
+            print(json.dumps([user.schema.model_dump() for user in users], indent=args.indent))
             return 0
         print_table(
-            [_conv(user.schema.dict()) for user in users],
+            [_conv(user.schema.model_dump()) for user in users],
             ["id", "name", "balance", "active", "external", "permission", "voucher", "aliases"]
         )
     return 0
@@ -666,7 +666,7 @@ def run_in_auto_mode(args: argparse.Namespace) -> int:
         raise
 
     # Configure logging as early as feasible
-    logging.config.dictConfig(conf.logging.dict())
+    logging.config.dictConfig(conf.logging.model_dump())
     logger = logging.getLogger("auto")
     if _msg is not None:
         logger.info(_msg)
@@ -721,7 +721,7 @@ def run_in_auto_mode(args: argparse.Namespace) -> int:
         host=host,
         reload=False,
         workers=1,
-        log_config=settings.logging.dict(),
+        log_config=settings.logging.model_dump(),
         proxy_headers=True,
         root_path=args.root_path
     )

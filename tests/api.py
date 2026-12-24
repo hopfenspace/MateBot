@@ -573,7 +573,7 @@ class APITests(utils.BaseAPITests):
         self.assertGreater(new_balance, old_balance)
         self.assertEqual(new_balance, old_balance + 42)
         transactions = self.assertQuery(("GET", "/transactions"), 200).json()
-        self.assertListEqual([transaction], transactions)
+        self.assertListEqual([transaction.model_dump()], transactions)
 
         # Don't allow to add votes to already closed refund requests
         self.assertQuery(("POST", "/users"), 201, json={"name": "user5"}, r_schema=_schemas.User).json()

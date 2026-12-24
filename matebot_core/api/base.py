@@ -94,7 +94,9 @@ async def handle_runtime_error(request: Request, exc: RuntimeError):
 
 async def handle_request_validation_error(request: Request, exc: RequestValidationError):
     status_code = 400
-    msgs = "\n".join(["\t" + error["msg"] for error in exc.errors()])
+    # The other keys contain the rejected input (e.g. passwords) or objects which aren't helpful for clients
+    errors = [{key: error[key] for key in ("loc", "msg", "type")} for error in exc.errors()]
+    msgs = "\n".join(["\t" + error["msg"] for error in errors])
     message = f"Failed to process the request:\n{msgs}\nYou may want to file a bug report."
 
     return JSONResponse(jsonable_encoder(schemas.APIError(
@@ -104,7 +106,7 @@ async def handle_request_validation_error(request: Request, exc: RequestValidati
         request=request.url.path,
         repeat=False,
         message=message,
-        details=str(exc.errors())
+        details=str(errors)
     )), status_code=status_code)
 
 

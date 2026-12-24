@@ -110,6 +110,7 @@ def _make_app(
         docs_url=None if static_directory else "/docs",
         redoc_url=None if static_directory else "/redoc",
         responses=responses or {400: {"model": schemas.APIError}},
+        separate_input_output_schemas=False,
         **kwargs
     )
 
@@ -197,7 +198,7 @@ def create_app(
         settings = Settings()
 
     if configure_logging:
-        logging.config.dictConfig(settings.logging.dict())
+        logging.config.dictConfig(settings.logging.model_dump())
     logger = logging.getLogger(__name__)
     logger.debug("Starting application...")
 
