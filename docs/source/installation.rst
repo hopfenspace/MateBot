@@ -29,7 +29,7 @@ e.g. ``matebot`` or ``matebot_user`` (just anything but ``root`` of course).
 Choose a name and stick to it during this setup. A simple tool to
 create a new user on a Debian-like machine is ``adduser``.
 
-You need to have at least `Python 3.7 <https://www.python.org/downloads>`_
+You need to have at least `Python 3.13 <https://www.python.org/downloads>`_
 with ``pip`` and ``venv`` installed on your system. Those can be installed
 using ``apt install python3-pip python3-venv`` on Debian-like systems and
 using ``dnf install python3-pip`` on Fedora-like systems.

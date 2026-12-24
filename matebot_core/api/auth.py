@@ -64,10 +64,11 @@ def _get_password_check() -> PasswordHasher:
 
 
 def create_access_token(username: str, expiration_minutes: int = 120) -> str:
+    now = datetime.datetime.now(datetime.timezone.utc)
     return jwt.encode(
         {
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=expiration_minutes),
-            "iat": datetime.datetime.utcnow(),
+            "exp": now + datetime.timedelta(minutes=expiration_minutes),
+            "iat": now,
             "sub": username
         },
         base.runtime_key,

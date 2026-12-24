@@ -36,7 +36,7 @@ setuptools.setup(
         "aiohttp>=3.8,<4.0",
         "alembic>=1.7.6,<2.0",
         "fastapi==0.88.0",
-        "pydantic>=1.10.0,<2.0",
+        "pydantic>=1.10.25,<2.0",
         "python-jose>=3.3.0,<4.0",
         "python-multipart>=0.0.7",
         "requests>=2.27.0,<3.0",
@@ -50,17 +50,15 @@ setuptools.setup(
         ]
     },
     project_urls={},
-    python_requires=">=3.8",
+    python_requires=">=3.13",
     classifiers=[
         "Operating System :: OS Independent",
         "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
         "Topic :: Internet :: WWW/HTTP :: WSGI",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
         "Development Status :: 3 - Alpha"
     ]
 )

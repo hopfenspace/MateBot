@@ -1,3 +1,12 @@
+# MateBot core (unreleased)
+
+- Dropped support for Python 3.12 and below
+- Added support for Python 3.13, 3.14 and 3.15, the Docker image uses Python 3.14 now
+- Fixed DoS security problem
+- Updated minimal dependencies
+  - `pydantic` to `1.10.25`, the first `1.x` version that works with Python 3.14
+- Replaced the deprecated `datetime.utcnow` during access token creation
+
 # MateBot core v0.6.1 (2022-01-21)
 
 - **Changed API** by adding a field `emoji` to the `Consumable` schema; this

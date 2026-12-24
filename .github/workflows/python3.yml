@@ -10,6 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.14"
+
       - name: Setup the environment
         run: |
           python3 -V
@@ -33,6 +38,11 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.14"
+
       - name: Setup the environment
         run: |
           python3 -V
@@ -53,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: [ "3.11", "3.12", "3.13", "3.14" ]
+        python-version: [ "3.13", "3.14", "3.15" ]
 
     steps:
       - uses: actions/checkout@v3
@@ -77,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: [ "3.11", "3.12", "3.13", "3.14" ]
+        python-version: [ "3.13", "3.14", "3.15" ]
         image:
           - mariadb:10.5
           - mariadb:10.9
