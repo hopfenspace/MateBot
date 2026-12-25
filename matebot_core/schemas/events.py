@@ -10,6 +10,8 @@ from typing import List
 
 import pydantic
 
+from . import types
+
 
 @enum.unique
 class EventType(str, enum.Enum):
@@ -33,10 +35,10 @@ class EventType(str, enum.Enum):
 
 class Event(pydantic.BaseModel):
     event: EventType
-    timestamp: pydantic.NonNegativeInt
+    timestamp: types.NonNegativeInt
     data: dict
 
 
 class EventsNotification(pydantic.BaseModel):
-    number: pydantic.NonNegativeInt
+    number: types.NonNegativeInt
     events: List[Event]

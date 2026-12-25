@@ -215,8 +215,7 @@ class VersionedFastAPI(base.APIWithoutValidationError):
                     prefix="",
                     default_response_class=router.default_response_class,
                     routes=filtered_routes,
-                    on_startup=router.on_startup,
-                    on_shutdown=router.on_shutdown,
+                    lifespan=router.lifespan_context,
                 ),
                 prefix="",
                 **kwargs

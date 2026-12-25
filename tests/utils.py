@@ -198,7 +198,7 @@ class BasePersistenceTests(BaseTest):
         config.database.debug_sql = conf.SQLALCHEMY_ECHOING
         config.database.connection = self.database_url
         with open(self.config_file, "w") as f:
-            f.write(config.json())
+            f.write(config.model_dump_json())
 
     def tearDown(self) -> None:
         self.session.close()
@@ -362,9 +362,9 @@ class BaseAPITests(BaseTest):
         if path.startswith("/"):
             path = path[1:]
         if isinstance(json, list):
-            json = [e if not isinstance(e, pydantic.BaseModel) else e.dict() for e in json]
+            json = [e if not isinstance(e, pydantic.BaseModel) else e.model_dump() for e in json]
         if isinstance(json, pydantic.BaseModel):
-            json = json.dict()
+            json = json.model_dump()
 
         prefix = self.api_version_format.format(api_version)
         if prefix.startswith("/"):
@@ -548,7 +548,7 @@ class BaseAPITests(BaseTest):
 
     def _edit_user(self, user_id: int, **kwargs):
         session = self.get_db_session()
-        user_model = session.query(models.User).get(user_id)
+        user_model = session.get(models.User, user_id)
         for k, v in kwargs.items():
             setattr(user_model, k, v)
         session.add(user_model)

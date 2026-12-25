@@ -6,126 +6,125 @@ applications and the transactions between the users as
 well as the schemas needed for managing and consuming goods.
 """
 
-from typing import List, Optional, Union
+from typing import Annotated, List, Optional
 
 import pydantic
 
-
-user_spec = Union[pydantic.NonNegativeInt, pydantic.constr(max_length=255)]
+from . import types
 
 
 class IdBody(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
 
 
 class IssuerIdBody(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    issuer: user_spec
+    id: types.NonNegativeInt
+    issuer: types.UserSpec
 
 
 class Token(pydantic.BaseModel):
-    access_token: str
-    token_type: str
+    access_token: types.String
+    token_type: types.String
 
 
 class Alias(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    user_id: pydantic.NonNegativeInt
-    application_id: pydantic.NonNegativeInt
-    username: pydantic.constr(max_length=255)
+    id: types.NonNegativeInt
+    user_id: types.NonNegativeInt
+    application_id: types.NonNegativeInt
+    username: types.ShortString
     confirmed: bool
 
 
 class AliasCreation(pydantic.BaseModel):
-    user_id: pydantic.NonNegativeInt
-    application_id: pydantic.NonNegativeInt
-    username: pydantic.constr(max_length=255)
+    user_id: types.NonNegativeInt
+    application_id: types.NonNegativeInt
+    username: types.ShortString
     confirmed: bool = False
 
 
 class AliasDeletion(pydantic.BaseModel):
-    user_id: pydantic.NonNegativeInt
+    user_id: types.NonNegativeInt
     aliases: List[Alias]
 
 
 class Application(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    name: pydantic.constr(max_length=255)
-    created: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
+    name: types.ShortString
+    created: types.NonNegativeInt
 
 
 class User(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    balance: int
-    name: pydantic.constr(max_length=255)
+    id: types.NonNegativeInt
+    balance: types.Integer
+    name: types.ShortString
     permission: bool
     active: bool
     external: bool
-    voucher_id: Optional[pydantic.NonNegativeInt]
+    voucher_id: Optional[types.NonNegativeInt] = None
     aliases: List[Alias]
-    created: pydantic.NonNegativeInt
-    modified: pydantic.NonNegativeInt
+    created: types.NonNegativeInt
+    modified: types.NonNegativeInt
 
 
 class UserCreation(pydantic.BaseModel):
-    name: pydantic.constr(max_length=255)
+    name: types.ShortString
 
 
 class UserPrivilegeDrop(pydantic.BaseModel):
-    user: user_spec
-    issuer: Optional[user_spec]
+    user: types.UserSpec
+    issuer: Optional[types.UserSpec] = None
 
 
 class UsernameUpdateRequest(pydantic.BaseModel):
-    name: pydantic.constr(max_length=255)
-    issuer: user_spec
+    name: types.ShortString
+    issuer: types.UserSpec
 
 
 class Transaction(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
     sender: User
     receiver: User
-    amount: pydantic.NonNegativeInt
-    reason: Optional[pydantic.constr(max_length=255)]
-    multi_transaction_id: Optional[pydantic.NonNegativeInt]
-    timestamp: pydantic.NonNegativeInt
+    amount: types.NonNegativeInt
+    reason: Optional[types.ShortString] = None
+    multi_transaction_id: Optional[types.NonNegativeInt] = None
+    timestamp: types.NonNegativeInt
 
 
 class TransactionCreation(pydantic.BaseModel):
-    sender: user_spec
-    receiver: user_spec
-    amount: pydantic.PositiveInt
-    reason: pydantic.constr(max_length=255)
+    sender: types.UserSpec
+    receiver: types.UserSpec
+    amount: types.PositiveInt
+    reason: types.ShortString
 
 
 class MultiTransaction(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    base_amount: pydantic.NonNegativeInt
-    total_amount: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
+    base_amount: types.NonNegativeInt
+    total_amount: types.NonNegativeInt
     transactions: List[Transaction]
-    timestamp: pydantic.NonNegativeInt
+    timestamp: types.NonNegativeInt
 
 
 class Consumable(pydantic.BaseModel):
-    name: pydantic.constr(max_length=255)
-    description: pydantic.constr(max_length=255)
-    price: pydantic.PositiveInt
-    emoji: pydantic.constr(max_length=2)
+    name: types.ShortString
+    description: types.ShortString
+    price: types.PositiveInt
+    emoji: Annotated[types.String, pydantic.Field(max_length=2)]
 
 
 class Consumption(pydantic.BaseModel):
-    user: user_spec
-    amount: pydantic.PositiveInt
-    consumable: pydantic.constr(max_length=255)
+    user: types.UserSpec
+    amount: types.PositiveInt
+    consumable: types.ShortString
 
 
 class VoucherUpdateResponse(pydantic.BaseModel):
     debtor: User
-    voucher: Optional[User]
-    transaction: Optional[Transaction]
+    voucher: Optional[User] = None
+    transaction: Optional[Transaction] = None
 
 
 class VoucherUpdateRequest(pydantic.BaseModel):
-    debtor: user_spec
-    voucher: Optional[user_spec]
-    issuer: user_spec
+    debtor: types.UserSpec
+    voucher: Optional[types.UserSpec] = None
+    issuer: types.UserSpec

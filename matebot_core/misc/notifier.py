@@ -60,7 +60,7 @@ class Callback:
         try:
             response = await cls._session.post(
                 url,
-                json=events_notification.dict(),
+                json=events_notification.model_dump(),
                 timeout=aiohttp.ClientTimeout(total=5),
                 headers=shared_secret and {"Authorization": f"Bearer {shared_secret}"}
             )

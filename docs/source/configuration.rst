@@ -130,7 +130,7 @@ The database section of the config provides the following options:
 
 * ``connection`` must be the correct and full DB URL (connection string)
   to the MateBot database; see the explanation about database URLs
-  `in the SQLAlchemy docs <https://docs.sqlalchemy.org/en/14/core/engines.html#database-urls>`_
+  `in the SQLAlchemy docs <https://docs.sqlalchemy.org/en/21/core/engines.html#database-urls>`_
   for more information or head directly to the specification of them in
   `RFC 1738 <https://rfc.net/rfc1738.html>`_ (examples of such connection
   strings: ``sqlite:///matebot.db``, ``mysql://user:password@localhost/matebot``)
@@ -148,8 +148,9 @@ The database section of the config provides the following options:
       * `pymysql <https://pypi.org/project/PyMySQL>`_ is a pure-Python MySQL driver
       * `mysqlclient <https://pypi.org/project/mysqlclient>`_
         is a MySQL driver using the MySQL C libraries
-      * `psycopg2 <https://pypi.org/project/psycopg2>`_ is the most popular
-        database driver for PostgreSQL
+      * `psycopg <https://pypi.org/project/psycopg>`_ is the most popular
+        database driver for PostgreSQL and used for ``postgresql://`` URLs by
+        default (use ``postgresql+psycopg2://`` for the older driver ``psycopg2``)
 
     Asynchronous SQL database drivers are not supported.
 

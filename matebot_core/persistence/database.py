@@ -8,6 +8,7 @@ from typing import Optional
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine as _Engine
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.pool import NullPool
 
 
 DEFAULT_DATABASE_URL: str = "sqlite://"
@@ -38,7 +39,9 @@ def init(database_url: str, echo: bool = True, create_all: bool = True):
 
     global _engine, _make_session
     if database_url.startswith("sqlite:"):
-        if ":memory:" in database_url or database_url == "sqlite://":
+        in_memory = ":memory:" in database_url or "mode=memory" in database_url
+        in_memory = in_memory or database_url in ("sqlite://", "sqlite:///")
+        if in_memory:
             _logger.warning(
                 "Using the in-memory sqlite3 may lead to later problems. "
                 "It's therefore recommended to create a persistent file."
@@ -48,6 +51,7 @@ def init(database_url: str, echo: bool = True, create_all: bool = True):
             database_url,
             echo=echo,
             pool_pre_ping=True,
+            poolclass=None if in_memory else NullPool,  # don't limit the number of parallel requests
             connect_args={"check_same_thread": False}
         )
         if PRINT_SQLITE_WARNING:

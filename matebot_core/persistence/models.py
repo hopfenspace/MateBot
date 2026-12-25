@@ -2,14 +2,14 @@
 MateBot core database models
 """
 
-import datetime
-from typing import List
+from datetime import datetime
+from typing import List, Optional
 
 from sqlalchemy import (
     Boolean, DateTime, Enum, Integer, String,
-    CheckConstraint, Column, FetchedValue, ForeignKey, UniqueConstraint
+    CheckConstraint, FetchedValue, ForeignKey, UniqueConstraint
 )
-from sqlalchemy.orm import relationship, backref
+from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from .database import Base
@@ -23,23 +23,25 @@ class User(Base):
 
     __tablename__ = "users"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    balance: int = Column(Integer, nullable=False, default=0)
-    name: str = Column(String(255), nullable=False, unique=True)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    balance: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     """Globally unique name of the user for cross-application display purposes"""
-    permission: bool = Column(Boolean, nullable=False, default=False)
+    permission: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     """Flag indicating whether the user is allowed to take part in ballots"""
-    active: bool = Column(Boolean, nullable=False, default=True)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     """Flag indicating a disabled user (treated as 'deleted'), since user models won't be removed"""
-    special: bool = Column(Boolean, nullable=True, default=None, unique=True)
+    special: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True, default=None, unique=True)
     """Unique flag determining the special community user in the set of users"""
-    external: bool = Column(Boolean, nullable=False)
-    voucher_id: int = Column(Integer, ForeignKey("users.id"), nullable=True)
-    created: datetime.datetime = Column(DateTime, server_default=func.now())
-    modified: datetime.datetime = Column(DateTime, server_onupdate=FetchedValue(), server_default=func.now(), onupdate=func.now())
+    external: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    voucher_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
+    created: Mapped[Optional[datetime]] = mapped_column(DateTime, server_default=func.now())
+    modified: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, server_onupdate=FetchedValue(), server_default=func.now(), onupdate=func.now()
+    )
 
-    aliases: List["Alias"] = relationship("Alias", cascade="all,delete", backref="user")
-    vouching_for: List["User"] = relationship("User", backref=backref("voucher_user", remote_side=[id]))
+    aliases: Mapped[List["Alias"]] = relationship("Alias", cascade="all,delete", backref="user")
+    vouching_for: Mapped[List["User"]] = relationship("User", backref=backref("voucher_user", remote_side=[id]))
 
     __table_args__ = (
         CheckConstraint("special != false"),
@@ -75,12 +77,12 @@ class Application(Base):
 
     __tablename__ = "applications"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    name: str = Column(String(255), unique=True, nullable=False)
-    hashed_password: str = Column(String(255), nullable=False)
-    created: datetime.datetime = Column(DateTime, server_default=func.now())
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
+    created: Mapped[Optional[datetime]] = mapped_column(DateTime, server_default=func.now())
 
-    callbacks: List["Callback"] = relationship("Callback", back_populates="app", cascade="all,delete")
+    callbacks: Mapped[List["Callback"]] = relationship("Callback", back_populates="app", cascade="all,delete")
 
     @property
     def schema(self) -> schemas.Application:
@@ -105,15 +107,17 @@ class Alias(Base):
 
     __tablename__ = "aliases"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    user_id: int = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    application_id: int = Column(Integer, ForeignKey("applications.id", ondelete="CASCADE"), nullable=False)
-    username: str = Column(String(255), nullable=False)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    application_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("applications.id", ondelete="CASCADE"), nullable=False
+    )
+    username: Mapped[str] = mapped_column(String(255), nullable=False)
     """User's unique username in the client application (may also be a user ID)"""
-    confirmed: bool = Column(Boolean, nullable=False, default=False)
+    confirmed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     """Flag indicating whether the alias was confirmed by the user via another application"""
 
-    application: Application = relationship("Application", foreign_keys=[application_id])
+    application: Mapped[Application] = relationship("Application", foreign_keys=[application_id])
 
     __table_args__ = (
         UniqueConstraint("application_id", "username", name="single_username_per_app"),
@@ -146,18 +150,20 @@ class Transaction(Base):
 
     __tablename__ = "transactions"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    sender_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    receiver_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    amount: int = Column(Integer, nullable=False)
-    reason: str = Column(String(255), nullable=True)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    sender_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    receiver_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     """Reason for the transaction which may be used as its description"""
-    timestamp: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now())
-    multi_transaction_id: int = Column(Integer, ForeignKey("multi_transactions.id"), nullable=True, default=None)
+    timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
+    multi_transaction_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("multi_transactions.id"), nullable=True, default=None
+    )
 
-    sender: User = relationship("User", foreign_keys=[sender_id])
-    receiver: User = relationship("User", foreign_keys=[receiver_id])
-    multi_transaction: "MultiTransaction" = relationship("MultiTransaction", backref="transactions")
+    sender: Mapped[User] = relationship("User", foreign_keys=[sender_id])
+    receiver: Mapped[User] = relationship("User", foreign_keys=[receiver_id])
+    multi_transaction: Mapped[Optional["MultiTransaction"]] = relationship("MultiTransaction", backref="transactions")
 
     __table_args__ = (
         CheckConstraint("amount > 0"),
@@ -193,9 +199,9 @@ class MultiTransaction(Base):
 
     __tablename__ = "multi_transactions"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    base_amount: int = Column(Integer, nullable=False)
-    registered: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now())
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    base_amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    registered: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
 
     @property
     def schema(self) -> schemas.MultiTransaction:
@@ -224,20 +230,20 @@ class Refund(Base):
 
     __tablename__ = "refunds"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    amount: int = Column(Integer, nullable=False)
-    description: str = Column(String(255), nullable=False)
-    active: bool = Column(Boolean, nullable=False, default=True)
-    created: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now())
-    modified: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    description: Mapped[str] = mapped_column(String(255), nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
+    modified: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
-    creator_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    ballot_id: int = Column(Integer, ForeignKey("ballots.id"), nullable=False)
-    transaction_id: int = Column(Integer, ForeignKey("transactions.id"), nullable=True)
+    creator_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    ballot_id: Mapped[int] = mapped_column(Integer, ForeignKey("ballots.id"), nullable=False)
+    transaction_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("transactions.id"), nullable=True)
 
-    creator: User = relationship("User", backref="refunds")
-    ballot: "Ballot" = relationship("Ballot", backref="refunds")
-    transaction: Transaction = relationship("Transaction")
+    creator: Mapped[User] = relationship("User", backref="refunds")
+    ballot: Mapped["Ballot"] = relationship("Ballot", backref="refunds")
+    transaction: Mapped[Optional[Transaction]] = relationship("Transaction")
 
     __table_args__ = (
         CheckConstraint("amount > 0"),
@@ -276,21 +282,21 @@ class Poll(Base):
 
     __tablename__ = "polls"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    active: bool = Column(Boolean, nullable=False, default=True)
-    accepted: bool = Column(Boolean, nullable=True, default=None)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    accepted: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True, default=None)
     """Flag indicating whether the membership poll was accepted by the community"""
-    variant: int = Column(Enum(schemas.PollVariant), nullable=False, default=None)
+    variant: Mapped[schemas.PollVariant] = mapped_column(Enum(schemas.PollVariant), nullable=False, default=None)
     """Enum indicating the type of poll (one of get/loose internal/permission)"""
-    user_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    creator_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    ballot_id: int = Column(Integer, ForeignKey("ballots.id"), nullable=False)
-    created: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now())
-    modified: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    creator_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    ballot_id: Mapped[int] = mapped_column(Integer, ForeignKey("ballots.id"), nullable=False)
+    created: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
+    modified: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
-    user: User = relationship("User", backref="polls", foreign_keys=[user_id])
-    creator: User = relationship("User", foreign_keys=[creator_id])
-    ballot: "Ballot" = relationship("Ballot", backref="polls")
+    user: Mapped[User] = relationship("User", backref="polls", foreign_keys=[user_id])
+    creator: Mapped[User] = relationship("User", foreign_keys=[creator_id])
+    ballot: Mapped["Ballot"] = relationship("Ballot", backref="polls")
 
     @property
     def schema(self) -> schemas.Poll:
@@ -322,8 +328,8 @@ class Ballot(Base):
 
     __tablename__ = "ballots"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    modified: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    modified: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
     @property
     def result(self) -> int:
@@ -356,14 +362,14 @@ class Vote(Base):
 
     __tablename__ = "votes"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    vote: bool = Column(Boolean, nullable=False)
-    ballot_id: int = Column(Integer, ForeignKey("ballots.id", ondelete="CASCADE"), nullable=False)
-    user_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    modified: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    vote: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    ballot_id: Mapped[int] = mapped_column(Integer, ForeignKey("ballots.id", ondelete="CASCADE"), nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    modified: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
 
-    ballot: Ballot = relationship("Ballot", backref="votes")
-    user: User = relationship("User", backref="votes")
+    ballot: Mapped[Ballot] = relationship("Ballot", backref="votes")
+    user: Mapped[User] = relationship("User", backref="votes")
 
     __table_args__ = (
         UniqueConstraint("user_id", "ballot_id", name="single_vote_per_user"),
@@ -397,18 +403,22 @@ class Communism(Base):
 
     __tablename__ = "communisms"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    active: bool = Column(Boolean, nullable=False, default=True)
-    amount: int = Column(Integer, nullable=False)
-    description: str = Column(String(255), nullable=False)
-    created: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now())
-    modified: datetime.datetime = Column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
-    creator_id: int = Column(Integer, ForeignKey("users.id"), nullable=False)
-    multi_transaction_id: int = Column(Integer, ForeignKey("multi_transactions.id"), nullable=True, default=None)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    description: Mapped[str] = mapped_column(String(255), nullable=False)
+    created: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
+    modified: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now(), onupdate=func.now())
+    creator_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    multi_transaction_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("multi_transactions.id"), nullable=True, default=None
+    )
 
-    creator: User = relationship("User")
-    participants: List["CommunismUsers"] = relationship("CommunismUsers", cascade="all,delete", backref="communism")
-    multi_transaction: MultiTransaction = relationship("MultiTransaction")
+    creator: Mapped[User] = relationship("User")
+    participants: Mapped[List["CommunismUsers"]] = relationship(
+        "CommunismUsers", cascade="all,delete", backref="communism"
+    )
+    multi_transaction: Mapped[Optional[MultiTransaction]] = relationship("MultiTransaction")
 
     __table_args__ = (
         CheckConstraint("amount >= 1"),
@@ -446,13 +456,13 @@ class CommunismUsers(Base):
 
     __tablename__ = "communisms_users"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    communism_id: int = Column(Integer, ForeignKey("communisms.id", ondelete="CASCADE"), nullable=False)
-    user_id: int = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    quantity: int = Column(Integer, nullable=False)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    communism_id: Mapped[int] = mapped_column(Integer, ForeignKey("communisms.id", ondelete="CASCADE"), nullable=False)
+    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     """Number of times a user joined the communism, since users may decide to pay more than others"""
 
-    user: User = relationship("User", backref="communisms")
+    user: Mapped[User] = relationship("User", backref="communisms")
 
     __table_args = (
         CheckConstraint("quantity >= 0"),
@@ -482,14 +492,16 @@ class Callback(Base):
 
     __tablename__ = "callbacks"
 
-    id: int = Column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
-    url: str = Column(String(255), unique=False, nullable=False)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True, unique=True)
+    url: Mapped[str] = mapped_column(String(255), unique=False, nullable=False)
     """Callback URL used to notify the client application"""
-    application_id: int = Column(Integer, ForeignKey("applications.id", ondelete="CASCADE"), nullable=True, unique=True)
-    shared_secret: str = Column(String(2047), nullable=True)
+    application_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("applications.id", ondelete="CASCADE"), nullable=True, unique=True
+    )
+    shared_secret: Mapped[Optional[str]] = mapped_column(String(2047), nullable=True)
     """Shared secret directly used in the HTTP Authorization header using the 'Bearer' scheme"""
 
-    app: Application = relationship("Application", back_populates="callbacks")
+    app: Mapped[Optional[Application]] = relationship("Application", back_populates="callbacks")
 
     @property
     def schema(self) -> schemas.Callback:

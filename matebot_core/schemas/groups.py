@@ -10,27 +10,28 @@ from typing import List, Optional
 
 import pydantic
 
-from .bases import user_spec, MultiTransaction as _MultiTransaction, Transaction as _Transaction, User as _User
+from . import types
+from .bases import MultiTransaction as _MultiTransaction, Transaction as _Transaction, User as _User
 
 
 class Vote(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    user_id: pydantic.NonNegativeInt
-    user_name: pydantic.constr(max_length=255)
-    ballot_id: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
+    user_id: types.NonNegativeInt
+    user_name: types.ShortString
+    ballot_id: types.NonNegativeInt
     vote: bool
-    modified: pydantic.NonNegativeInt
+    modified: types.NonNegativeInt
 
 
 class VoteCreation(pydantic.BaseModel):
-    user: user_spec
-    ballot_id: pydantic.NonNegativeInt
+    user: types.UserSpec
+    ballot_id: types.NonNegativeInt
     vote: bool
 
 
 class Ballot(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    modified: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
+    modified: types.NonNegativeInt
     votes: List[Vote]
 
 
@@ -43,21 +44,21 @@ class PollVariant(str, enum.Enum):
 
 
 class Poll(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
     active: bool
-    accepted: Optional[bool]
+    accepted: Optional[bool] = None
     variant: PollVariant
     user: _User
-    creator_id: pydantic.NonNegativeInt
-    ballot_id: pydantic.NonNegativeInt
+    creator_id: types.NonNegativeInt
+    ballot_id: types.NonNegativeInt
     votes: List[Vote]
-    created: pydantic.NonNegativeInt
-    modified: pydantic.NonNegativeInt
+    created: types.NonNegativeInt
+    modified: types.NonNegativeInt
 
 
 class PollCreation(pydantic.BaseModel):
-    user: user_spec
-    issuer: user_spec
+    user: types.UserSpec
+    issuer: types.UserSpec
     variant: PollVariant
 
 
@@ -67,23 +68,23 @@ class PollVoteResponse(pydantic.BaseModel):
 
 
 class Refund(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    amount: pydantic.PositiveInt
-    description: pydantic.constr(max_length=255)
+    id: types.NonNegativeInt
+    amount: types.PositiveInt
+    description: types.ShortString
     creator: _User
     active: bool
-    allowed: Optional[bool]
-    ballot_id: pydantic.NonNegativeInt
+    allowed: Optional[bool] = None
+    ballot_id: types.NonNegativeInt
     votes: List[Vote]
-    transaction: Optional[_Transaction]
-    created: Optional[pydantic.NonNegativeInt]
-    modified: Optional[pydantic.NonNegativeInt]
+    transaction: Optional[_Transaction] = None
+    created: Optional[types.NonNegativeInt] = None
+    modified: Optional[types.NonNegativeInt] = None
 
 
 class RefundCreation(pydantic.BaseModel):
-    amount: pydantic.PositiveInt
-    description: pydantic.constr(max_length=255)
-    creator: user_spec
+    amount: types.PositiveInt
+    description: types.ShortString
+    creator: types.UserSpec
 
 
 class RefundVoteResponse(pydantic.BaseModel):
@@ -92,35 +93,35 @@ class RefundVoteResponse(pydantic.BaseModel):
 
 
 class CommunismUserBinding(pydantic.BaseModel):
-    user_id: pydantic.NonNegativeInt
-    user_name: pydantic.constr(max_length=255)
-    quantity: pydantic.NonNegativeInt
+    user_id: types.NonNegativeInt
+    user_name: types.ShortString
+    quantity: types.NonNegativeInt
 
 
 class Communism(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    amount: pydantic.PositiveInt
-    description: pydantic.constr(max_length=255)
-    creator_id: pydantic.NonNegativeInt
+    id: types.NonNegativeInt
+    amount: types.PositiveInt
+    description: types.ShortString
+    creator_id: types.NonNegativeInt
     active: bool
-    created: pydantic.NonNegativeInt
-    modified: pydantic.NonNegativeInt
+    created: types.NonNegativeInt
+    modified: types.NonNegativeInt
     participants: List[CommunismUserBinding]
-    multi_transaction: Optional[_MultiTransaction]
+    multi_transaction: Optional[_MultiTransaction] = None
 
 
 class CommunismCreation(pydantic.BaseModel):
-    amount: pydantic.PositiveInt
-    description: pydantic.constr(max_length=255)
-    creator: user_spec
+    amount: types.PositiveInt
+    description: types.ShortString
+    creator: types.UserSpec
 
 
 class CommunismParticipationUpdate(pydantic.BaseModel):
-    id: pydantic.NonNegativeInt
-    user: user_spec
+    id: types.NonNegativeInt
+    user: types.UserSpec
 
 
 class CommunismUser(pydantic.BaseModel):
     communism: Communism
     user: _User
-    quantity: pydantic.NonNegativeInt
+    quantity: types.NonNegativeInt

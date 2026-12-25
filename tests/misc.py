@@ -28,8 +28,8 @@ class TransactionTests(utils.BasePersistenceTests):
         super().tearDown()
 
     def test_single_transactions(self):
-        user1 = self.session.query(models.User).get(1)
-        user4 = self.session.query(models.User).get(4)
+        user1 = self.session.get(models.User, 1)
+        user4 = self.session.get(models.User, 4)
         user1_balance = user1.balance
         user4_balance = user4.balance
 
@@ -162,8 +162,8 @@ class TransactionTests(utils.BasePersistenceTests):
         self.assertEqual(users[0].balance, -62)
         self.assertEqual(users[5].balance, 5)
         for t in ts:
-            self.assertEqual(f"foo{t.id}", self.session.query(models.Transaction).get(t.id).reason)
-            self.assertEqual(self.session.query(models.Transaction).get(t.id), t)
+            self.assertEqual(f"foo{t.id}", self.session.get(models.Transaction, t.id).reason)
+            self.assertEqual(self.session.get(models.Transaction, t.id), t)
 
         # Quantities should be handled correctly
         m, ts = transactions.create_one_to_many_transaction_by_base(
@@ -176,11 +176,11 @@ class TransactionTests(utils.BasePersistenceTests):
             "{n}_{reason}"
         )
         for i, t in enumerate(ts):
-            self.assertEqual(f"{i+1}_bar", self.session.query(models.Transaction).get(t.id).reason)
-            self.assertEqual(self.session.query(models.Transaction).get(t.id), t)
-        self.assertEqual(self.session.query(models.Transaction).get(4).amount, 5)
-        self.assertEqual(self.session.query(models.Transaction).get(5).amount, 12)
-        self.assertEqual(self.session.query(models.Transaction).get(6).amount, 27)
+            self.assertEqual(f"{i+1}_bar", self.session.get(models.Transaction, t.id).reason)
+            self.assertEqual(self.session.get(models.Transaction, t.id), t)
+        self.assertEqual(self.session.get(models.Transaction, 4).amount, 5)
+        self.assertEqual(self.session.get(models.Transaction, 5).amount, 12)
+        self.assertEqual(self.session.get(models.Transaction, 6).amount, 27)
 
         # Users can't send money to themselves
         m, ts = transactions.create_one_to_many_transaction_by_base(

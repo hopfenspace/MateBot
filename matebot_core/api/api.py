@@ -9,6 +9,7 @@ for more information about the breaking changes between versions.
 
 import os
 import asyncio
+import contextlib
 import logging.config
 from typing import Any, Callable, Dict, Optional, Type, Union
 
@@ -110,6 +111,7 @@ def _make_app(
         docs_url=None if static_directory else "/docs",
         redoc_url=None if static_directory else "/redoc",
         responses=responses or {400: {"model": schemas.APIError}},
+        strict_content_type=False,
         **kwargs
     )
 
@@ -181,15 +183,16 @@ def create_app(
     :return: new ``FastAPI`` instance
     """
 
-    def startup_server():
-        async def notify_server_started():
-            await asyncio.sleep(1)
-            logger.debug(f"Notifying callbacks of SERVER_STARTED event...")
-            notifier.Callback.push(schemas.EventType.SERVER_STARTED, {"base_url": settings.server.public_base_url})
-        logger.info("Starting API...")
-        asyncio.get_event_loop().create_task(notify_server_started())
+    async def notify_server_started():
+        await asyncio.sleep(1)
+        logger.debug(f"Notifying callbacks of SERVER_STARTED event...")
+        notifier.Callback.push(schemas.EventType.SERVER_STARTED, {"base_url": settings.server.public_base_url})
 
-    def shutdown_server():
+    @contextlib.asynccontextmanager
+    async def lifespan(_: fastapi.FastAPI):
+        logger.info("Starting API...")
+        task = asyncio.create_task(notify_server_started())  # noqa: F841 (tasks need a reference to be kept alive)
+        yield
         logger.info("Shutting down...")
         notifier.Callback.wait_stop()
 
@@ -197,7 +200,7 @@ def create_app(
         settings = Settings()
 
     if configure_logging:
-        logging.config.dictConfig(settings.logging.dict())
+        logging.config.dictConfig(settings.logging.model_dump())
     logger = logging.getLogger(__name__)
     logger.debug("Starting application...")
 
@@ -240,8 +243,7 @@ def create_app(
         license_info=LICENSE_INFO,
         static_directory=static_directory,
         responses={400: {"model": schemas.APIError}},
-        on_startup=[startup_server],
-        on_shutdown=[shutdown_server],
+        lifespan=lifespan,
         api_class=versioning.VersionedFastAPI
     )
 

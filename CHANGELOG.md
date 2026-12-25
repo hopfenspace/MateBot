@@ -4,7 +4,19 @@
 - Added support for Python 3.13, 3.14 and 3.15, the Docker image uses Python 3.14 now
 - Fixed DoS security problem
 - Updated minimal dependencies
-  - `pydantic` to `1.10.25`, the first `1.x` version that works with Python 3.14
+  - `aiofiles` to `25.1`
+  - `aiohttp` to `3.14`
+  - `alembic` to `1.20`
+  - `argon2-cffi` to `25.1`
+  - `fastapi` to `0.168`, which uses OpenAPI 3.1 for the `openapi.json` files;
+    the static files for Swagger UI and ReDoc have been updated accordingly
+  - `Sphinx` to `9.2` (only for the documentation)
+  - `SQLAlchemy` to `2.1`, which uses `psycopg` instead of `psycopg2` for
+    `postgresql://` URLs by default
+  - `ujson` to `6.1`
+  - `pydantic` to `2.14`, adding the new dependency `pydantic-settings` for the configuration;
+    this changes the texts of the messages and details for invalid requests, but not their structure
+  - `python-jose` to `3.5`, `python-multipart` to `0.0.37`, `requests` to `2.34` and `uvicorn` to `0.58`
 - Replaced the deprecated `datetime.utcnow` during access token creation
 
 # MateBot core v0.6.1 (2022-01-21)

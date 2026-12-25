@@ -5,15 +5,14 @@ MateBot core settings provider
 import os
 import sys
 import functools
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple, Type
 
 try:
     import ujson as json
 except ImportError:
     import json
 
-import pydantic
-from pydantic.env_settings import SettingsSourceCallable as _SettingsSourceCallable
+import pydantic_settings
 
 from .schemas import config
 
@@ -53,7 +52,7 @@ def get_db_from_env(db_override: Optional[str] = None) -> Optional[str]:
     return os.environ.get("DATABASE_CONNECTION", os.environ.get("DATABASE__CONNECTION", None))
 
 
-class Settings(pydantic.BaseSettings, config.CoreConfig):
+class Settings(pydantic_settings.BaseSettings, config.CoreConfig):
     """
     MateBot core settings
 
@@ -64,30 +63,41 @@ class Settings(pydantic.BaseSettings, config.CoreConfig):
     unit testing (where e.g. some server settings will be ignored completely).
     """
 
-    class Config:
-        env_nested_delimiter = "__"
-        env_file = ".env"
+    model_config = pydantic_settings.SettingsConfigDict(
+        env_nested_delimiter="__",
+        env_file=".env",
+        dotenv_filtering="only_existing"
+    )
 
-        @classmethod
-        def customise_sources(
-                cls,
-                init_settings: _SettingsSourceCallable,
-                env_settings: _SettingsSourceCallable,
-                file_secret_settings: _SettingsSourceCallable
-        ) -> Tuple[_SettingsSourceCallable, ...]:
-            return env_settings, file_secret_settings, read_settings_from_file, init_settings, get_default_config
+    @classmethod
+    def settings_customise_sources(
+            cls,
+            settings_cls: Type[pydantic_settings.BaseSettings],
+            init_settings: pydantic_settings.PydanticBaseSettingsSource,
+            env_settings: pydantic_settings.PydanticBaseSettingsSource,
+            dotenv_settings: pydantic_settings.PydanticBaseSettingsSource,
+            file_secret_settings: pydantic_settings.PydanticBaseSettingsSource
+    ) -> Tuple[Callable[[], Dict[str, Any]], ...]:
+        return (
+            env_settings,
+            dotenv_settings,
+            file_secret_settings,
+            read_settings_from_file,
+            init_settings,
+            get_default_config
+        )
 
 
 def store_configuration(conf: Optional[config.CoreConfig] = None, path: Optional[str] = None) -> config.CoreConfig:
     p = path or os.path.abspath(CONFIG_PATHS[0])
     conf = conf or get_default_core_config(get_db_from_env())
     with open(p, "w") as f:
-        json.dump(conf.dict(), f, indent=4)
+        json.dump(conf.model_dump(), f, indent=4)
     SETTINGS_LOG_INFO_FUNCTION and SETTINGS_LOG_INFO_FUNCTION(f"A new config file has been created as {p!r}.")
     return conf
 
 
-def read_settings_from_file(_: Optional[pydantic.BaseSettings]) -> Dict[str, Any]:
+def read_settings_from_file() -> Dict[str, Any]:
     for path in CONFIG_PATHS:
         if os.path.exists(path):
             with open(path, "r", encoding="UTF-8") as file:
@@ -103,13 +113,13 @@ def read_settings_from_file(_: Optional[pydantic.BaseSettings]) -> Dict[str, Any
             sys.exit(1)
         return get_default_core_config(
             os.environ.get("DATABASE_CONNECTION", os.environ.get("DATABASE__CONNECTION", None))
-        ).dict()
+        ).model_dump()
 
     else:
         conf = store_configuration()
         if SETTINGS_EXIT_ON_ERROR:
             sys.exit(1)
-        return conf.dict()
+        return conf.model_dump()
 
 
 def get_default_core_config(database_override: Optional[str] = None) -> config.CoreConfig:
@@ -124,5 +134,5 @@ def get_default_core_config(database_override: Optional[str] = None) -> config.C
     return c
 
 
-def get_default_config(_: Optional[pydantic.BaseSettings] = None) -> Dict[str, Any]:
-    return get_default_core_config().dict()
+def get_default_config() -> Dict[str, Any]:
+    return get_default_core_config().model_dump()

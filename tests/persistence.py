@@ -172,8 +172,8 @@ class DatabaseUsabilityTests(utils.BasePersistenceTests):
         self.session.add_all([app1, app2])
         self.session.commit()
 
-        user1 = self.session.query(models.User).get(3)
-        user2 = self.session.query(models.User).get(5)
+        user1 = self.session.get(models.User, 3)
+        user2 = self.session.get(models.User, 5)
         alias1 = models.Alias(username="alias1", application_id=app1.id, user_id=3, confirmed=True)
         alias2 = models.Alias(username="alias2", application_id=app2.id)
         alias2.user = user2
@@ -185,12 +185,12 @@ class DatabaseUsabilityTests(utils.BasePersistenceTests):
 
         self.session.delete(user1)
         self.session.commit()
-        self.assertIsNone(self.session.query(models.Alias).get(alias1.id))
+        self.assertIsNone(self.session.get(models.Alias, alias1.id))
         self.assertEqual(1, len(self.session.query(models.Alias).all()))
 
         self.session.delete(user2)
         self.session.commit()
-        self.assertIsNone(self.session.query(models.Alias).get(alias2.id))
+        self.assertIsNone(self.session.get(models.Alias, alias2.id))
         self.assertEqual(0, len(self.session.query(models.Alias).all()))
 
     def test_add_applications_and_aliases(self):
@@ -268,9 +268,9 @@ class DatabaseUsabilityTests(utils.BasePersistenceTests):
         self.session.commit()
         self.assertEqual(10, sum([u.quantity for u in communism.participants]))
         self.assertEqual(4, len(self.session.query(models.CommunismUsers).all()))
-        self.assertEqual(4, len(self.session.query(models.Communism).get(1).participants))
+        self.assertEqual(4, len(self.session.get(models.Communism, 1).participants))
         self.assertEqual(4, new_participant.id)
-        self.assertIs(new_participant.user, self.session.query(models.User).get(4))
+        self.assertIs(new_participant.user, self.session.get(models.User, 4))
 
         # Participant without communism
         self.session.add(models.CommunismUsers(communism_id=22, user_id=3, quantity=3))
@@ -281,7 +281,7 @@ class DatabaseUsabilityTests(utils.BasePersistenceTests):
             if self.database_type != utils.DatabaseType.MYSQL:
                 raise
             self.session.rollback()
-        self.assertEqual(4, len(self.session.query(models.Communism).get(1).participants))
+        self.assertEqual(4, len(self.session.get(models.Communism, 1).participants))
 
         # Deleting a communism
         self.session.delete(communism)
@@ -290,7 +290,7 @@ class DatabaseUsabilityTests(utils.BasePersistenceTests):
             self.assertEqual(1, len(self.session.query(models.CommunismUsers).all()))
         else:
             self.assertEqual(0, len(self.session.query(models.CommunismUsers).all()))
-        self.assertIsNone(self.session.query(models.Communism).get(1))
+        self.assertIsNone(self.session.get(models.Communism, 1))
         self.assertListEqual([], self.session.query(models.Communism).all())
 
         # Ensure that some error happens when accessing a deleted instance

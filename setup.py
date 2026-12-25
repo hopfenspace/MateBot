@@ -33,20 +33,22 @@ setuptools.setup(
     long_description_content_type="text/markdown",
     license="GLPv3",
     install_requires=[
-        "aiohttp>=3.8,<4.0",
-        "alembic>=1.7.6,<2.0",
-        "fastapi==0.88.0",
-        "pydantic>=1.10.25,<2.0",
-        "python-jose>=3.3.0,<4.0",
-        "python-multipart>=0.0.7",
-        "requests>=2.27.0,<3.0",
-        "SQLAlchemy>=1.4.30,<2.0",
-        "uvicorn>=0.20.0,<1.0"
+        "aiohttp>=3.14.5,<4.0",
+        "alembic>=1.20.1,<2.0",
+        "argon2-cffi>=25.1.0,<26.0",
+        "fastapi>=0.168.4,<1.0",
+        "pydantic>=2.14.4,<3.0",
+        "pydantic-settings>=2.16.4,<3.0",
+        "python-jose>=3.5.0,<4.0",
+        "python-multipart>=0.0.37,<1.0",
+        "requests>=2.34.2,<3.0",
+        "SQLAlchemy>=2.1.10,<3.0",
+        "uvicorn>=0.58.0,<1.0"
     ],
     extra_requires={
         "full": [
-            "aiofiles>=0.8.0,<1.0",
-            "ujson>=5.2,<6.0"
+            "aiofiles>=25.1.0,<26.0",
+            "ujson>=6.1.0,<7.0"
         ]
     },
     project_urls={},
