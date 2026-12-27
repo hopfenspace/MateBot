@@ -14,6 +14,9 @@ from pydantic_core import PydanticCustomError, PydanticKnownError
 
 
 _HTTP_URL_PATTERN = re.compile(r"https?://[^\s/?#\\][^\s#]*(#[^\s#]+)?", re.IGNORECASE)
+_HOST_LABEL = r"[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?"
+_HOST_PATTERN = re.compile(rf"\[[0-9a-f:.]+\]|{_HOST_LABEL}(\.{_HOST_LABEL})*\.?", re.IGNORECASE)
+_EMPTY_PORT_PATTERN = re.compile(r"https?://[^/?#]*:([/?#]|$)", re.IGNORECASE)
 _http_url_adapter = pydantic.TypeAdapter(pydantic.AnyHttpUrl)
 
 
@@ -33,12 +36,16 @@ def _convert_to_str(value: Any) -> Any:
 def _check_url(value: str) -> str:
     # The value is returned as is, since clients shouldn't get back another URL (e.g. with an added trailing slash)
     try:
-        _http_url_adapter.validate_python(value)
+        url = _http_url_adapter.validate_python(value)
     except pydantic.ValidationError as exc:
         error = exc.errors()[0]
         raise PydanticCustomError(error["type"], error["msg"]) from None
     if not _HTTP_URL_PATTERN.fullmatch(value):
         raise PydanticKnownError("url_parsing", {"error": "invalid characters or missing slashes"})
+    if not _HOST_PATTERN.fullmatch(url.host or ""):
+        raise PydanticKnownError("url_parsing", {"error": "invalid host"})
+    if _EMPTY_PORT_PATTERN.match(value):
+        raise PydanticKnownError("url_parsing", {"error": "empty port"})
     return value
 
 

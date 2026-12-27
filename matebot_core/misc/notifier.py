@@ -73,6 +73,8 @@ class Callback:
             )
         except asyncio.TimeoutError:
             cls.logger.warning(f"Timeout while trying 'POST {url}' of app {application_id}")
+        except (aiohttp.ClientError, ValueError) as exc:
+            cls.logger.warning(f"{type(exc).__name__} during callback to 'POST {url}' for app {application_id}: {exc}")
 
     @classmethod
     async def _run_worker(cls):

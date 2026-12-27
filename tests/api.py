@@ -1250,6 +1250,23 @@ class APITests(utils.BaseAPITests):
             json={"url": "http://localhost:65000", "app": 1}
         )
 
+    def test_callback_url_checks(self):
+        self.login()
+        for url in [
+            "http://a..b/", "http://.a/", "http://-a.b/", "http://a-.b/", "http://*/", "http://a'b/", "http://h:/",
+            "http://h:", "http://" + "a" * 64 + ".de/", "http://localhost:65536/", "http://", "ftp://localhost/"
+        ]:
+            with self.subTest(url=url):
+                self.assertQuery(("POST", "/callbacks"), 400, json={"url": url})
+        self.assertEqual([], self.assertQuery(("GET", "/callbacks"), 200).json())
+
+        for url in [
+            "http://localhost:64000", "http://localhost:64000/", "https://matebot_client:8080/path?a=b",
+            "http://127.0.0.1:64000/", "http://[::1]:64000/", "http://user:secret@example.com./"
+        ]:
+            with self.subTest(url=url):
+                self.assertEqual(url, self.assertQuery(("POST", "/callbacks"), 201, json={"url": url}).json()["url"])
+
 
 class UninitializedAPITests(utils.BaseAPITests):
     EXTRA_API_SERVER_ENV_VARS = {"SKIP_INITIALIZATION": "yes"}

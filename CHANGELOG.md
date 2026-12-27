@@ -17,6 +17,7 @@
   - `pydantic` to `2.14`, adding the new dependency `pydantic-settings` for the configuration;
     this changes the texts of the messages and details for invalid requests, but not their structure
   - `python-jose` to `3.5`, `python-multipart` to `0.0.37`, `requests` to `2.34` and `uvicorn` to `0.58`
+- Made the checks of callback URLs stricter and prevented broken callbacks from stopping all event notifications
 - Replaced the deprecated `datetime.utcnow` during access token creation
 
 # MateBot core v0.6.1 (2022-01-21)
