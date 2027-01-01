@@ -108,10 +108,11 @@ jobs:
         ports:
           - 127.0.0.1:3306:3306/tcp
         options: >-
-          --health-cmd="mysqladmin ping"
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-start-period 10s
           --health-interval 5s
           --health-timeout 3s
-          --health-retries 3
+          --health-retries 10
 
     steps:
     - uses: actions/checkout@v3
