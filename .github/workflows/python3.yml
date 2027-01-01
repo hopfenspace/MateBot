@@ -89,9 +89,10 @@ jobs:
       matrix:
         python-version: [ "3.13", "3.14", "3.15" ]
         image:
-          - mariadb:10.5
-          - mariadb:10.9
-          - mariadb:10.10
+          - mariadb:10.11
+          - mariadb:11.8
+          - mariadb:12.3
+          - mariadb:13.1
         python-lib:
           - mysqlclient
           - pymysql
