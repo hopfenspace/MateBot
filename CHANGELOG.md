@@ -3,6 +3,7 @@
 - Dropped support for Python 3.12 and below
 - Added support for Python 3.13, 3.14 and 3.15, the Docker image uses Python 3.14 now
 - Fixed DoS security problem
+- Fixed the `id` of the `poll_updated` event
 - Updated minimal dependencies
   - `aiofiles` to `25.1`
   - `aiohttp` to `3.14`

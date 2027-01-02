@@ -195,7 +195,7 @@ async def vote_for_membership_request(
     local.session.commit()
     Callback.push(
         schemas.EventType.POLL_UPDATED,
-        {"id": model.id, "last_vote": model.id, "current_result": ballot.result}
+        {"id": poll.id, "last_vote": model.id, "current_result": ballot.result}
     )
 
     if ballot.result >= local.config.general.min_membership_approves:

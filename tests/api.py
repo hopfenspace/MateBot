@@ -782,7 +782,7 @@ class APITests(utils.BaseAPITests):
         self.assertEqual(1, len(self.assertQuery(("GET", f"/polls?id={get_internal['id']}")).json()[0]["votes"]))
         self.assertIsNone(self.assertQuery(("GET", f"/polls?id={get_internal['id']}")).json()[0]["accepted"])
         self.assertTrue(self.assertQuery(("GET", f"/polls?id={get_internal['id']}")).json()[0]["active"])
-        self.assertEvent("poll_updated")
+        self.assertEvent("poll_updated", {"id": get_internal["id"], "last_vote": 1, "current_result": 1})
 
         # Add one vote of user2 to include user6 which should close & accept the poll
         self.assertTrue(self.assertQuery(("GET", f"/users?id={user6}")).json()[0]["external"])
@@ -792,7 +792,7 @@ class APITests(utils.BaseAPITests):
         )
         self.assertTrue(self.assertQuery(("GET", f"/polls?id={get_internal['id']}")).json()[0]["accepted"])
         self.assertFalse(self.assertQuery(("GET", f"/polls?id={get_internal['id']}")).json()[0]["active"])
-        self.assertEvent("poll_updated")
+        self.assertEvent("poll_updated", {"id": get_internal["id"], "last_vote": 2, "current_result": 2})
         self.assertEvent("poll_closed", ["id", "user", "accepted", "aborted", "variant", "last_vote"])
         self.assertFalse(self.assertQuery(("GET", f"/users?id={user6}")).json()[0]["external"])
         self.assertIsNone(self.assertQuery(("GET", f"/users?id={user6}")).json()[0]["voucher_id"])
@@ -842,7 +842,10 @@ class APITests(utils.BaseAPITests):
         self.assertFalse(self.assertQuery(("GET", f"/polls?id={loose_internal['id']}")).json()[0]["accepted"])
         self.assertFalse(self.assertQuery(("GET", f"/polls?id={loose_internal['id']}")).json()[0]["active"])
         self.assertFalse(self.assertQuery(("GET", f"/users?id={user4}")).json()[0]["external"])
-        self.assertEvent("poll_updated")
+        self.assertEvent(
+            "poll_updated",
+            {"id": loose_internal["id"], "last_vote": loose_internal_poll_vote["vote"]["id"], "current_result": -2}
+        )
         self.assertEvent(
             "poll_closed",
             {
